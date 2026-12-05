@@ -1,0 +1,122 @@
+name: Refresh top contributors
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/top-contributors.yml
+  schedule:
+    - cron: '23 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: top-contributors
+  cancel-in-progress: false
+
+jobs:
+  update-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+      - name: Refresh public contributor counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          from pathlib import Path
+          import re
+          from urllib.request import Request, urlopen
+
+          def paginate(path):
+              url = f"https://api.github.com{path}"
+              while url:
+                  request = Request(url, headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  })
+                  with urlopen(request, timeout=30) as response:
+                      if response.status == 204:
+                          return
+                      yield from json.load(response)
+                      links = response.headers.get("Link", "")
+                  next_link = re.search(r'<(https://api\.github\.com/[^>]+)>; rel="next"', links)
+                  url = next_link.group(1) if next_link else None
+
+          owner = os.environ["GITHUB_REPOSITORY_OWNER"]
+          repositories = [
+              repo for repo in paginate(f"/orgs/{owner}/repos?type=public&per_page=100")
+              if not repo["private"] and repo["visibility"] == "public"
+          ]
+          if not repositories:
+              raise RuntimeError("No public repositories returned")
+
+          contributors = {}
+          for repo in repositories:
+              for account in paginate(f"/repos/{repo['full_name']}/contributors?per_page=100"):
+                  login = account.get("login", "")
+                  if account["type"] != "User" or not re.fullmatch(r"[A-Za-z0-9-]+", login):
+                      continue
+                  if re.search(r"(?:^bot-|[-_]bot$|^dependabot$|^renovate$|^github-actions$)", login, re.I):
+                      continue
+                  entry = contributors.setdefault(account["id"], [login, 0])
+                  entry[1] += account["contributions"]
+
+          ranked = sorted(contributors.items(), key=lambda item: (-item[1][1], item[1][0].lower()))
+          start = "<!-- top-contributors:start -->"
+          end = "<!-- top-contributors:end -->"
+          lines = [
+              start,
+              "## Top Contributors",
+              "",
+              f"Commit counts across {len(repositories)} public repositories, refreshed weekly.",
+              "",
+          ]
+          if ranked:
+              lines.extend(["| Contributor | Commits |", "| --- | ---: |"])
+              for user_id, (login, commits) in ranked[:5]:
+                  avatar = f"https://avatars.githubusercontent.com/u/{user_id}?s=64"
+                  profile = f"https://github.com/{login}"
+                  label = html.escape(login)
+                  lines.append(
+                      f'| <a href="{profile}"><img src="{avatar}" width="28" height="28" '
+                      f'alt="" /> {label}</a> | {commits:,} |'
+                  )
+          else:
+              lines.append("No GitHub-linked human contributors found.")
+          lines.append(end)
+
+          readme = Path("profile/README.md")
+          original = readme.read_text(encoding="utf-8")
+          section = "\n".join(lines)
+          if start in original or end in original:
+              if original.count(start) != 1 or original.count(end) != 1 or original.index(start) > original.index(end):
+                  raise RuntimeError("Unexpected contributor section markers")
+              updated = original[:original.index(start)] + section + original[original.index(end) + len(end):]
+          else:
+              anchor = "## Help shape the lab"
+              if original.count(anchor) != 1:
+                  raise RuntimeError("Expected a single Help shape the lab heading")
+              updated = original.replace(anchor, section + "\n\n" + anchor, 1)
+          if updated != original:
+              readme.write_text(updated, encoding="utf-8")
+          PY
+      - name: Publish only when counts change
+        run: |
+          if git diff --quiet -- profile/README.md; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- profile/README.md
+          git commit -m 'Refresh top contributors on the organization profile'
+          git push origin HEAD:main
