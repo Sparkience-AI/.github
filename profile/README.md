@@ -31,12 +31,12 @@ Start with the setup steps in the project README. Hosted links are demos where a
 <!-- top-contributors:start -->
 ## Top Contributors
 
-Commit counts across 9 public repositories, refreshed weekly.
+All-time commit totals across 9 public repositories.
 
-| Contributor | Commits |
-| --- | ---: |
-| <a href="https://github.com/Nitin-Sagar-B"><img src="https://avatars.githubusercontent.com/u/100074728?s=64" width="28" height="28" alt="" /> Nitin-Sagar-B</a> | 315 |
-| <a href="https://github.com/akshaygande"><img src="https://avatars.githubusercontent.com/u/121377634?s=64" width="28" height="28" alt="" /> akshaygande</a> | 1 |
+| Contributor | Total commits | Repositories contributed to |
+| --- | ---: | --- |
+| <a href="https://github.com/Nitin-Sagar-B"><img src="https://avatars.githubusercontent.com/u/100074728?s=64" width="28" height="28" alt="" /> Nitin-Sagar-B</a> | 315 | [.github](https://github.com/Sparkience-AI/.github), [DSSential-The-AI-Chief](https://github.com/Sparkience-AI/DSSential-The-AI-Chief), [receptionist](https://github.com/Sparkience-AI/receptionist), [spark-insights](https://github.com/Sparkience-AI/spark-insights), [SparkDocs](https://github.com/Sparkience-AI/SparkDocs), [sparkfolio](https://github.com/Sparkience-AI/sparkfolio), [Sparkle-AI](https://github.com/Sparkience-AI/Sparkle-AI), [SparkOllama](https://github.com/Sparkience-AI/SparkOllama), [SparkPrompt](https://github.com/Sparkience-AI/SparkPrompt) |
+| <a href="https://github.com/akshaygande"><img src="https://avatars.githubusercontent.com/u/121377634?s=64" width="28" height="28" alt="" /> akshaygande</a> | 1 | [spark-insights](https://github.com/Sparkience-AI/spark-insights) |
 <!-- top-contributors:end -->
 
 ## Help shape the lab
