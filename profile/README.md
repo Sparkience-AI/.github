@@ -28,6 +28,17 @@ We like tools that let you see how they work. In SparkDocs, that means being abl
 
 Start with the setup steps in the project README. Hosted links are demos where available. Tools with cloud model support accept your own Gemini, OpenAI or Anthropic API key. Each project documents what it sends to the provider. Sparkfolio runs without a model or an account, and DSSential and Spark Insights compute results independently of optional AI summaries.
 
+<!-- top-contributors:start -->
+## Top Contributors
+
+Commit counts across 9 public repositories, refreshed weekly.
+
+| Contributor | Commits |
+| --- | ---: |
+| <a href="https://github.com/Nitin-Sagar-B"><img src="https://avatars.githubusercontent.com/u/100074728?s=64" width="28" height="28" alt="" /> Nitin-Sagar-B</a> | 315 |
+| <a href="https://github.com/akshaygande"><img src="https://avatars.githubusercontent.com/u/121377634?s=64" width="28" height="28" alt="" /> akshaygande</a> | 1 |
+<!-- top-contributors:end -->
+
 ## Help shape the lab
 
 Bring a bug report, a factual correction or a small improvement to the relevant repository. Start with the [contribution guide](https://github.com/Sparkience-AI/.github/blob/main/CONTRIBUTING.md) or the [security reporting policy](https://github.com/Sparkience-AI/.github/blob/main/SECURITY.md). Each project lists its license in its own repository.
