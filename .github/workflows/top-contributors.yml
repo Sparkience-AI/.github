@@ -5,8 +5,6 @@ on:
     branches: [main]
     paths:
       - .github/workflows/top-contributors.yml
-  schedule:
-    - cron: '23 8 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -68,8 +66,9 @@ jobs:
                       continue
                   if re.search(r"(?:^bot-|[-_]bot$|^dependabot$|^renovate$|^github-actions$)", login, re.I):
                       continue
-                  entry = contributors.setdefault(account["id"], [login, 0])
+                  entry = contributors.setdefault(account["id"], [login, 0, set()])
                   entry[1] += account["contributions"]
+                  entry[2].add(repo["full_name"])
 
           ranked = sorted(contributors.items(), key=lambda item: (-item[1][1], item[1][0].lower()))
           start = "<!-- top-contributors:start -->"
@@ -78,18 +77,22 @@ jobs:
               start,
               "## Top Contributors",
               "",
-              f"Commit counts across {len(repositories)} public repositories, refreshed weekly.",
+              f"All-time commit totals across {len(repositories)} public repositories.",
               "",
           ]
           if ranked:
-              lines.extend(["| Contributor | Commits |", "| --- | ---: |"])
-              for user_id, (login, commits) in ranked[:5]:
+              lines.extend(["| Contributor | Total commits | Repositories contributed to |", "| --- | ---: | --- |"])
+              for user_id, (login, commits, repos) in ranked[:5]:
                   avatar = f"https://avatars.githubusercontent.com/u/{user_id}?s=64"
                   profile = f"https://github.com/{login}"
                   label = html.escape(login)
+                  repo_links = ", ".join(
+                      f"[{repo.split('/', 1)[1]}](https://github.com/{repo})"
+                      for repo in sorted(repos, key=str.casefold)
+                  )
                   lines.append(
                       f'| <a href="{profile}"><img src="{avatar}" width="28" height="28" '
-                      f'alt="" /> {label}</a> | {commits:,} |'
+                      f'alt="" /> {label}</a> | {commits:,} | {repo_links} |'
                   )
           else:
               lines.append("No GitHub-linked human contributors found.")
